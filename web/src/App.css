@@ -1,0 +1,289 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+.top-bar {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr; 
+  align-items: center;                 
+  padding: 12px 24px;    
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.top-bar-left {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+} 
+
+.brand-logo {
+  font-size: 1.5rem;
+  font-weight: 750;
+  font-family: "TikTok Sans", sans-serif;
+} 
+
+.brand-subtitle {
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: #6b7280;
+  white-space: nowrap;
+  line-height: 1.2;
+}
+
+.search-bar {
+  width: 25vw;
+  height: 40px;
+  line-height: 40px;       
+  font-size: 16px;        
+  padding: 0 16px;        
+  text-align: left;        
+  box-sizing: border-box;
+  background-color: #ececed;
+  border: none;
+  border-radius: 10px;
+  outline: none; 
+} .search-bar::placeholder {
+  color: #626161;
+} .search-bar:focus::placeholder { 
+  color: transparent;
+}
+
+.top-bar-right {
+  display: flex;
+  flex-direction: row;
+  justify-content: flex-end;
+  gap: 20px;
+  align-items: center;              
+} 
+
+.streak-pill {
+  background-color: rgb(253, 210, 129);
+  width: auto;
+  padding: 0 16px;
+  border-radius: 30px;
+  font-size: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: rgb(177, 102, 10);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* --- Continued from where you left off --- */
+
+.icon-btn {
+  background: none;
+  border: none;
+  font-size: 20px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+}
+
+.user-profile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding-left: 44px; /* Leaves room on the left for the circle avatar */
+  min-height: 36px;
+}
+
+/* Creates the circle avatar without adding a new HTML tag */
+.user-profile::before {
+  content: "AM";
+  position: absolute;
+  left: 0;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background-color: #161823;
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.user-profile__name {
+  font-size: 14px;
+  font-weight: 700;
+  color: #161823;
+  line-height: 1.2;
+}
+
+.user-profile__role {
+  font-size: 12px;
+  color: #6b7280;
+  line-height: 1.2;
+}
+
+/* ================= 3-COLUMN PAGE WRAPPER ================= */
+.page-grid {
+  display: grid;
+  grid-template-columns: 240px 1fr 320px;
+  gap: 24px;
+  min-height: calc(100vh - 65px);
+  font-family: "TikTok Sans", sans-serif;
+}
+
+/* ================= COLUMN 1: SAFETY FEATURES ================= */
+.body-top {
+  display: flex;
+  flex-direction: column;
+  padding: 24px 16px;
+  border-right: 1px solid #e5e7eb;
+} 
+
+.body-header {
+  font-size: 13px;
+  font-weight: 700;
+  color: #626161;
+  text-transform: uppercase;
+  margin-bottom: 12px;
+  padding-left: 12px;
+}
+
+.body-container {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.body-element {
+  display: flex;
+  align-items: center;
+  border-radius: 10px;
+  padding: 0 12px;
+}
+
+.body-element a {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  text-decoration: none;
+  color: #6b7280;
+  height: 48px;
+  font-weight: 500;
+  font-size: 17px;
+}
+
+
+/* Turns red ONLY on hover */
+.body-element:hover {
+  cursor: pointer;
+  background-color: rgb(247, 183, 183);
+}
+
+.body-element:hover a {
+  color: red;
+  font-weight: 600;
+}
+
+.nav-icon {
+  font-size: 20px;
+}
+
+/* ================= COLUMN 2: CENTER FEED ================= */
+.center-feed {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 16px 0;
+}
+
+.feed-tabs {
+  width: 100%;
+  max-width: 540px;
+  display: flex;
+  gap: 24px;
+  padding-bottom: 12px;
+  margin-bottom: 20px;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.tab {
+  background: none;
+  border: none;
+  font-size: 16px;
+  font-weight: 600;
+  color: #6b7280;
+  cursor: pointer;
+}
+
+.tab:hover {
+  color: #161823;
+}
+
+.feed-content {
+  width: 100%;
+  max-width: 540px;
+  min-height: 500px;
+}
+
+/* ================= COLUMN 3: STREAK CARD ================= */
+.right-panel {
+  display: flex;
+  flex-direction: column;
+  padding: 24px 24px 24px 0;
+}
+
+.streak-box {
+  padding: 20px;
+  border-radius: 16px;
+  background-color: #123828;
+  color: #ffffff;
+}
+
+.streak-count {
+  font-size: 24px;
+  min-height: 32px;
+  margin-bottom: 4px;
+}
+
+.streak-subtitle {
+  font-size: 13px;
+  min-height: 18px;
+  opacity: 0.85;
+}
+
+.streak-days {
+  display: flex;
+  justify-content: space-between;
+  margin: 16px 0;
+}
+
+.day-dot {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background-color: rgba(255, 255, 255, 0.15);
+  font-size: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Toggle this class from your backend when a day is completed */
+.day-dot.done {
+  background-color: #d9f99d;
+  color: #123828;
+  font-weight: 700;
+}
+
+.challenge-btn {
+  width: 100%;
+  padding: 11px;
+  border: none;
+  border-radius: 8px;
+  background-color: #d9f99d;
+  color: #123828;
+  font-weight: 700;
+  font-size: 13px;
+  cursor: pointer;
+}
