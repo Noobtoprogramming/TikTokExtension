@@ -39,11 +39,17 @@ const saveAnalysis = async (videoUrl, analysis, mp4Filename = null) => {
     const analysisId = analysisRes.rows[0].analysis_id;
 
     for (const claim of analysis.claims) {
-      await client.query(
-        `INSERT INTO video_claims (analysis_id, claim_text, verdict, display_order)
-         VALUES ($1, $2, $3, $4)`,
-        [analysisId, claim.claim_text, claim.verdict, claim.display_order]
-      );
+     await client.query(
+        `INSERT INTO video_claims (analysis_id, claim_text, timestamp_label, verdict, display_order)
+        VALUES ($1, $2, $3, $4, $5)`,
+        [
+        analysisId,
+        claim.claim_text,
+        claim.timestamp_label || null,
+        claim.verdict,
+        claim.display_order,
+        ]
+    );
     }
 
     for (const source of analysis.sources) {
@@ -90,12 +96,12 @@ const getAnalysisById = async (analysisId) => {
   if (analysisRes.rows.length === 0) return null;
 
   const claimsRes = await pool.query(
-    `SELECT claim_text, verdict, display_order
-     FROM video_claims
-     WHERE analysis_id = $1
-     ORDER BY display_order ASC, claim_id ASC`,
+    `SELECT claim_text, timestamp_label, verdict, display_order
+    FROM video_claims
+    WHERE analysis_id = $1
+    ORDER BY display_order ASC`,
     [analysisId]
-  );
+    );
 
   const sourcesRes = await pool.query(
     `SELECT publisher_name, summary_snippet, published_date, article_url

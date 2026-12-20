@@ -18,13 +18,14 @@ const analyzeTikTokVideo = async (mp4FilePath) => {
     fileState = await ai.files.get({ name: uploadedFile.name });
   }
 
-   const prompt = `
-    Watch and listen to this TikTok video carefully. Fact-check the claims made in the video.
-    Return a structured JSON analysis matching the required schema:
-    - overall_status MUST be strictly one of: "Verified Legitimate", "Potentially Misleading", or "Purely Fake".
-    - Extract 2 to 4 specific factual claims from the video for "claims".
-    - IMPORTANT: For every claim, "verdict" MUST be strictly one of these exact 3 words: "Misleading", "Supported", or "Unverified". Do NOT use any other words like "False" or "Staged".
-    - Provide 1 to 2 credible real-world news or official sources (e.g. Straits Times, CNA, Reuters, gov.sg) relevant to verifying these claims.
+  const prompt = `
+  Watch and listen to this TikTok video carefully. Fact-check the claims made in the video.
+  Return a structured JSON analysis matching the required schema:
+  - overall_status MUST be strictly one of: "Verified Legitimate", "Potentially Misleading", or "Purely Fake".
+  - Extract 2 to 4 specific factual claims from the video for "claims".
+  - For each claim, include "timestamp_label" as the exact moment the claim appears in the video in MM:SS format (e.g., "0:04" or "0:18"). If it spans a few seconds, give the starting timestamp.
+  - IMPORTANT: For every claim, "verdict" MUST be strictly one of these exact 3 words: "Misleading", "Supported", or "Unverified". Do NOT use any other words like "False" or "Staged".
+  - Provide 1 to 2 credible real-world news or official sources (e.g. Straits Times, CNA, Reuters, gov.sg) relevant to verifying these claims.
   `;
 
   const response = await ai.models.generateContent({
@@ -49,6 +50,7 @@ const analyzeTikTokVideo = async (mp4FilePath) => {
               type: Type.OBJECT,
               properties: {
                 claim_text: { type: Type.STRING },
+                timestamp_label: { type: Type.STRING },
                 verdict: { type: Type.STRING }, 
                 display_order: { type: Type.INTEGER },
               },
@@ -83,6 +85,7 @@ const analyzeTikTokVideo = async (mp4FilePath) => {
   const allowedVerdicts = ['Misleading', 'Supported', 'Unverified'];
   parsed.claims = parsed.claims.map((claim) => ({
     ...claim,
+    timestamp_label: claim.timestamp_label || null,
     verdict: allowedVerdicts.includes(claim.verdict) ? claim.verdict : 'Misleading',
   }));
 

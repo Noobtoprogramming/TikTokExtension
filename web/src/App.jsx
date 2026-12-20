@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import Friends from './pages/Friends'
 import YourImpact from './pages/YourImpact';
 import SavedVideos from './pages/SavedVideos';
@@ -33,6 +33,12 @@ const claim_themes = {
   Unverified: { cssClass: 'unverified', icon: '?' },
 };
 
+const navItems = [
+    { id: 'nav-verification', label: 'Verification Hub', href: '#verification', icon: '🛡️' },
+    { id: 'nav-impact', label: 'Your Impact', href: '#impact', icon: '📊' },
+    { id: 'nav-friends', label: 'Friends', href: '#friends', icon: '👥' },
+    { id: 'nav-saved', label: 'Saved Videos', href: '#saved', icon: '🔖' },
+  ];
 
 function App() {
   
@@ -41,6 +47,8 @@ function App() {
   const [mp4Url, setMp4Url] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [videoAnalysis, setVideoAnalysis] = useState(null);
+  const [isSourcesOpen, setIsSourcesOpen] = useState(false);
+  const [isSourcesLoading, setIsSourcesLoading] = useState(false);
 
 
   useEffect(() => {
@@ -100,12 +108,32 @@ function App() {
   
   const analysisHeader = verdict_themes[`${videoAnalysis?.overall_status}`];
 
-  const navItems = [
-    { id: 'nav-verification', label: 'Verification Hub', href: '#verification', icon: '🛡️' },
-    { id: 'nav-impact', label: 'Your Impact', href: '#impact', icon: '📊' },
-    { id: 'nav-friends', label: 'Friends', href: '#friends', icon: '👥' },
-    { id: 'nav-saved', label: 'Saved Videos', href: '#saved', icon: '🔖' },
-  ];
+
+  const videoRef = useRef(null);
+  const handleJumpToTimestamp = (timestamp) => {
+    if (!videoRef.current || !timestamp) return;
+
+    const parts = String(timestamp).split(':').map(Number);
+    if (parts.some(Number.isNaN)) return;
+
+    const seconds =
+      parts.length === 3
+        ? parts[0] * 3600 + parts[1] * 60 + parts[2]
+        : parts.length === 2
+          ? parts[0] * 60 + parts[1]
+          : parts[0];
+
+    videoRef.current.currentTime = seconds;
+    videoRef.current.play().catch(() => {});
+  };
+
+  const handleOpenSourcesModal = () => {
+    setIsSourcesOpen(true);
+    setIsSourcesLoading(true);
+    setTimeout(() => {
+      setIsSourcesLoading(false);
+    }, 450);
+  };
 
   return (
     <div id="app-root" className="app-shell">
@@ -194,6 +222,7 @@ function App() {
                 </div> 
                 ) : mp4Url ? (
                 <video
+                  ref={videoRef}
                   key={mp4Url}
                   className="tiktok-video-player"
                   src={mp4Url || undefined}
@@ -252,7 +281,6 @@ function App() {
             <div className="card claim-card">
               <div className="card-header">
                 <h3>Claim Breakdown</h3>
-                <button className="text-link">View Details →</button>
               </div>
 
               <div className="claim-list">
@@ -268,21 +296,35 @@ function App() {
                     return (
                       <div className="claim-item" key={claim.display_order ?? index}>
                         <span className={`claim-icon ${theme.cssClass}`}>{theme.icon}</span>
+
                         <span className="claim-text">
+                          {claim.timestamp_label && (
+                            <button
+                              type="button"
+                              className="timestamp-pill"
+                              onClick={() => handleJumpToTimestamp(claim.timestamp_label)}
+                              disabled={!mp4Url}
+                              title={mp4Url ? `Jump to ${claim.timestamp_label}` : 'Video not loaded'}
+                            >
+                              ⏱ {claim.timestamp_label}
+                            </button>
+                          )}
                           Claim: "{claim.claim_text}"
                         </span>
+
                         <span className={`badge ${theme.cssClass}`}>{claim.verdict}</span>
                       </div>
                     );
                   })
                 ) : (
-                  <div className="claim-item">
-                    <span className="claim-icon unverified">?</span>
-                    <span className="claim-text">
-                      No claims to display yet. Paste a TikTok link to start.
-                    </span>
+                <div className="claim-item claim-empty">
+                  <span className="claim-icon unverified">?</span>
+                  <div className="claim-empty-copy">
+                    <strong>No claims extracted yet</strong>
+                    <p>Paste a TikTok link above to check claims and jump straight to timestamps.</p>
                   </div>
-                )}
+                </div>
+              )}
               </div>
             </div>
                           
@@ -292,7 +334,14 @@ function App() {
                 <div className="card">
                 <div className="card-header">
                   <h3>🔗 Linked Sources</h3>
-                  <button className="text-link">View Sources →</button>
+                  <button
+                    type="button"
+                    className="text-link"
+                    onClick={handleOpenSourcesModal}
+                    disabled={!videoAnalysis?.sources?.length}
+                  >
+                    View Sources →
+                  </button>
                 </div>
 
                 <div className="sources-scroll">
@@ -314,6 +363,71 @@ function App() {
                   )}
                 </div>
               </div>
+
+              {isSourcesOpen && (
+              <div
+                className="sources-modal-backdrop"
+                onClick={() => setIsSourcesOpen(false)}
+              >
+                <div
+                  className="sources-modal"
+                  onClick={(e) => e.stopPropagation()}
+                >
+                  <div className="sources-modal-header">
+                    <div>
+                      <h3>Linked News & Verification Sources</h3>
+                      <p>Click any source to open in a new tab.</p>
+                    </div>
+                    <button
+                      type="button"
+                      className="sources-close-btn"
+                      onClick={() => setIsSourcesOpen(false)}
+                      aria-label="Close sources modal"
+                    >
+                      ✕
+                    </button>
+                  </div>
+
+                  {isSourcesLoading ? (
+                    <div className="sources-loading-spinner">
+                      <div className="spinner"></div>
+                      <p>Loading sources...</p>
+                    </div>
+                  ) : videoAnalysis?.sources?.length > 0 ? (
+                    <div className="sources-modal-list">
+                      {videoAnalysis.sources.map((source, index) => (
+                        <a
+                          key={index}
+                          href={source.article_url || '#'}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className={`source-link-card ${!source.article_url ? 'disabled-link' : ''}`}
+                          onClick={(e) => {
+                            if (!source.article_url) e.preventDefault();
+                          }}
+                        >
+                          <div className="source-link-top">
+                            <strong>{source.publisher_name}</strong>
+                            <span className="source-open-tag">
+                              {source.article_url ? 'Open ↗' : 'No link'}
+                            </span>
+                          </div>
+                          <p>{source.summary_snippet}</p>
+                          <div className="source-link-meta">
+                            <span>{source.published_date || 'Date unavailable'}</span>
+                            {source.article_url && (
+                              <span className="source-url-preview">{source.article_url}</span>
+                            )}
+                          </div>
+                        </a>
+                      ))}
+                    </div>
+                  ) : (
+                    <p className="ai-text">No sources available for this analysis.</p>
+                  )}
+                </div>
+              </div>
+            )}
 
               <div className="card">
                 <div className="card-header">

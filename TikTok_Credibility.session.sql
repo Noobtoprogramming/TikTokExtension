@@ -36,9 +36,10 @@ CREATE TABLE credibility_checks (
 
 
 SELECT * from credibility_checks, evidence_sources, video_analyses, video_claims;
-SELECT * from video_analyses;
+SELECT * from video_claims;
 
-
+ALTER TABLE video_claims
+ADD COLUMN timestamp_label TEXT;
 
 TRUNCATE TABLE 
     credibility_checks, 
